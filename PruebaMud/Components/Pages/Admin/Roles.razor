@@ -131,12 +131,12 @@
 
                         <MudIconButton Icon="@Icons.Material.Filled.Key"
                                        Color="Color.Primary"
-                                       Title="Permisos"
+                                       title="Permisos"
                                        Href="@($"/admin/roles/{context.Id}/permissions")" />
 
                         <MudIconButton Icon="@Icons.Material.Filled.Delete"
                                        Color="Color.Error"
-                                       Title="Eliminar"
+                                       title="Eliminar"
                                        Disabled="@(context.Name == "Administrator")"
                                        OnClick="@(() => DeleteRole(context))" />
 

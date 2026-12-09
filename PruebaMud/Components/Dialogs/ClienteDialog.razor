@@ -73,13 +73,23 @@
         }
     }
 
-    private async Task Guardar()
+    @* private async Task Guardar()
     {
         await form.Validate();
         if (!form.IsValid) return;
 
         MudDialog.Close(DialogResult.Ok(cliente));
+    } *@
+
+    private async Task Guardar()
+    {
+        await form.ValidateAsync();
+        if (!form.IsValid)
+            return;
+
+        MudDialog.Close(DialogResult.Ok(cliente));
     }
+
 
     private void Cancelar() => MudDialog.Cancel();
 }

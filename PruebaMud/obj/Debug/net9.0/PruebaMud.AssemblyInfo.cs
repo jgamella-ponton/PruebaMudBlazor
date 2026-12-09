@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PruebaMud")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a433711c55691b1c20a7c7cdd0d0b30c5bf7b6c1")]
 [assembly: System.Reflection.AssemblyProductAttribute("PruebaMud")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PruebaMud")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

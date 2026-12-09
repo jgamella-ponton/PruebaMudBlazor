@@ -79,7 +79,7 @@
 
     private async Task Guardar()
     {
-        await form.Validate();
+        await form.ValidateAsync();
         if (!form.IsValid) return;
 
         MudDialog.Close(DialogResult.Ok(pedido));
