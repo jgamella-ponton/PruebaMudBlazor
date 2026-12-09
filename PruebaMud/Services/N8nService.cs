@@ -16,6 +16,7 @@ public class N8nService
 
         // Clave opcional: en n8n se valida con una credencial "Header Auth" (nombre X-Api-Key)
         // Crea el codigo en modo produccion en n8n y ponlo en appsettings.json. En modo test no hace falta.
+        // Ver secreto con dotnet user-secrets list
         var apiKey = config["N8n:ApiKey"];
         if (!string.IsNullOrWhiteSpace(apiKey))
             _http.DefaultRequestHeaders.TryAddWithoutValidation("X-Api-Key", apiKey);

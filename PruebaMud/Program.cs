@@ -70,6 +70,10 @@ builder.Services.AddScoped<CalcState>();
 //Agreado para la respuesta de N8N, guardar en la base de datos
 builder.Services.AddScoped<CalcResultadoService>();
 
+//Agregado para la llamada a la API local
+
+builder.Services.AddHttpClient<LocalApiService>();
+builder.Services.AddScoped<AlgoritmoResultState>();
 
 var app = builder.Build();
 

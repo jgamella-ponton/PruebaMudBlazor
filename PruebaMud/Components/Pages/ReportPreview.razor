@@ -613,7 +613,7 @@
         public string RangodeReferencia { get; set; } = "";
     }
 
-@* Agregado para la impresion *@
+    @* Agregado para la impresion *@
     private async Task PrintReport()
     {
         await JS.InvokeVoidAsync(
@@ -625,7 +625,7 @@
         await JS.InvokeVoidAsync(
             "reportFunctions.print");
     }
-@* Agregado para la impresion *@
+    @* Agregado para la impresion *@
 
 
 }
@@ -933,43 +933,56 @@
        ========================================================== */
 
     @@page {
-        size: A4;
-        margin: 10mm;
+        size: A4 portrait;
+        margin: 6mm 8mm;
     }
-
 
     @@media print {
 
-        /* Ocultamos todo */
+        html,
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+        }
+
         body * {
             visibility: hidden;
         }
 
-        /* Mostramos el informe */
         .report,
         .report * {
             visibility: visible;
         }
 
-        /* Colocamos el informe ocupando la página */
         .report {
-            position: absolute;
-            left: 0;
-            top: 0;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
 
-            width: 100%;
+            width: 100% !important;
+            max-width: none !important;
 
             margin: 0 !important;
-            padding: 15mm !important;
+            padding: 0 !important;
 
             box-shadow: none !important;
             border-radius: 0 !important;
+
+            background: white !important;
         }
 
-        /* No imprimir los botones */
         .report-toolbar {
             display: none !important;
         }
 
+        .result-card,
+        .report-section,
+        .information-grid,
+        .ims-prescribed,
+        .ratio-table {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
     }
 </style>

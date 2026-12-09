@@ -8,6 +8,8 @@
 @inject ISnackbar Snackbar
 @inject CalcState State
 @inject N8nService N8nService
+@inject LocalApiService LocalApiService
+@inject AlgoritmoResultState AlgoritmoResultState
 @inject NavigationManager Navigation
 @inject ResultStore ResultStore
 @inject CalcResultadoService ResultadoService
@@ -26,7 +28,7 @@
         </CustomContent>
     </MudFileUpload>
 
-    @if (datos is not null)
+    @* @if (datos is not null)
     {
         <MudButton Variant="Variant.Filled"
                    Color="Color.Secondary"
@@ -35,7 +37,21 @@
                    OnClick="EnviarAN8n">
             @(enviando ? "Enviando…" : "Enviar a n8n")
         </MudButton>
+    } *@
+
+    @if (datos is not null)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Send"
+                   Disabled="@(enviando || datos.CurvesData.Count == 0)" OnClick="EnviarAN8n">
+            @(enviando ? "Procesando…" : "Enviar a n8n")
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Api"
+                   Disabled="@(enviando || datos.CurvesData.Count == 0)" OnClick="EnviarAApiLocal">
+            @(enviando ? "Procesando…" : "Enviar a API local")
+        </MudButton>
     }
+
 
     @if (nombreArchivo is not null)
     {
@@ -126,7 +142,9 @@ else if (datos is not null)
                         <RowTemplate>
                             @* // Como cambio el color de la celda segun el valor del IMSName, uso <MudTd> en lugar de <td> para poder usar el parámetro DataLabel *@
                             
-                            <MudTd DataLabel="Fármaco" Style=@($"background-color: {ColorCeldaIMS(context.ImsName)};")><b>@Fmt(context.ImsName)</b></MudTd>
+                            <MudTd DataLabel="Fármaco" Style=@($"background-color: {ColorCeldaIMS(context.ImsName)};")>
+                                <b>@Fmt(context.ImsName)</b>
+                            </MudTd>
                             <MudTd DataLabel="AUC">@Fmt(context.AUC)</MudTd>
                             <MudTd DataLabel="IC25">@Fmt(context.IC25)</MudTd>
                             <MudTd DataLabel="IC50">@Fmt(context.IC50)</MudTd>
@@ -156,7 +174,7 @@ else if (datos is not null)
 }
 
 @code {
-    private const long TamanoMaximoBytes = 5 * 1024 * 1024;   // 5 MB
+    private const long TamanoMaximoBytes = 5 * 1024 * 1024; // 5 MB
 
     private static readonly JsonSerializerOptions OpcionesLectura = new()
     {
@@ -166,7 +184,7 @@ else if (datos is not null)
     private static readonly JsonSerializerOptions OpcionesEscritura = new()
     {
         WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping   // mantiene tildes y ñ legibles
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping // mantiene tildes y ñ legibles
     };
 
     private MudFileUpload<IBrowserFile>? upload;
@@ -281,6 +299,68 @@ else if (datos is not null)
         }
     }
 
+    private async Task EnviarAApiLocal()
+    {
+        if (datos is null) return;
+
+        errorEnvio = null;
+        enviando = true;
+
+        AlgoritmoResultState.Limpiar();
+
+        try
+        {
+            var (ok, mensajeError, json) =
+                await LocalApiService.EnviarCurvasAsync(datos);
+
+            if (!ok)
+            {
+                errorEnvio =
+                    $"Error al procesar con la API: {mensajeError}";
+                return;
+            }
+
+            var resultado =
+                JsonSerializer.Deserialize<AlgoritmoResponse>(
+                    json!,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+            if (resultado is null)
+            {
+                errorEnvio = "La API no devolvió un resultado válido.";
+                return;
+            }
+
+            if (!string.Equals(resultado.Status, "ok",
+                               StringComparison.OrdinalIgnoreCase))
+            {
+                errorEnvio = $"El algoritmo devolvió un error: {resultado.Message}";
+                return;
+            }
+
+            AlgoritmoResultState.Resultado = resultado;
+
+            Navigation.NavigateTo("/algoritmoresult");
+        }
+        catch (JsonException ex)
+        {
+            errorEnvio =
+                $"No se pudo interpretar la respuesta de la API: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            errorEnvio =
+                $"Error al procesar las curvas: {ex.Message}";
+        }
+        finally
+        {
+            enviando = false;
+        }
+    }
+
     private async Task Limpiar()
     {
         datos = null;
@@ -340,21 +420,22 @@ else if (datos is not null)
     // Formatea cualquier valor para mostrarlo; "—" cuando no hay dato
     private static string Fmt(object? valor) => valor switch
     {
-        null                       => "—",
+        null => "—",
         string s when string.IsNullOrWhiteSpace(s) => "—",
-        DateTime fecha             => fecha.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.CurrentCulture),
-        double numero              => numero.ToString("0.####", CultureInfo.CurrentCulture),
-        _                          => valor.ToString() ?? "—"
+        DateTime fecha => fecha.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.CurrentCulture),
+        double numero => numero.ToString("0.####", CultureInfo.CurrentCulture),
+        _ => valor.ToString() ?? "—"
     };
 
-    //Crea una funcion para el cambio el color de la celda segun el valor del IMSName, uso <MudTd> en lugar de <td> para poder usar el parámetro DataLabel
+    //Crea una funcion para el cambio el color de la celda segun el valor del IMSName, uso <MudTd> en lugar de <td> para
+    //poder usar el parámetro DataLabel
     private static string ColorCeldaIMS(string? imsName) => imsName switch
     {
         "MPA" => "#d7dd17ff", // Amarillo
         "MTP" => "#36db41ff", // Verde
         "EVE" => "#CE91FE", // Morado
         "TAC" => "#e96913ff", // Naranja
-        _     => "transparent" // Transparente para otros valores
+        _ => "transparent" // Transparente para otros valores
     };
     
 }

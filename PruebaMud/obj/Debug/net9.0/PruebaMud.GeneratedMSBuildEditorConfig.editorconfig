@@ -18,6 +18,9 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v9.0
+build_property.EntryPointFilePath = 
 build_property.RootNamespace = PruebaMud
 build_property.RootNamespace = PruebaMud
 build_property.ProjectDir = C:\Users\FranciscoJavierGamel\VSCODEPROJECTS\PruebaMud\
@@ -209,6 +212,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/FranciscoJavierGamel/VSCODEPROJECTS/PruebaMud/Components/Pages/Admin/Users.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxVc2Vycy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/FranciscoJavierGamel/VSCODEPROJECTS/PruebaMud/Components/Pages/AlgoritmoResult.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBbGdvcml0bW9SZXN1bHQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/FranciscoJavierGamel/VSCODEPROJECTS/PruebaMud/Components/Pages/Calc.razor]

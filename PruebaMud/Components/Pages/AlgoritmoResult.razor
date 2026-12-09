@@ -1,0 +1,99 @@
+@page "/algoritmoresult"
+
+@using PruebaMud.Models
+@using PruebaMud.Services
+@using System.Globalization
+
+@inject AlgoritmoResultState ResultState
+@inject NavigationManager Navigation
+
+<PageTitle>Resultados del algoritmo</PageTitle>
+
+<MudText Typo="Typo.h5" Class="mb-4">
+    Resultados del algoritmo IMBG PLUS
+</MudText>
+
+@if (ResultState.Resultado is null)
+{
+    <MudAlert Severity="Severity.Warning">
+        No hay resultados disponibles.
+    </MudAlert>
+}
+else
+{
+    var resultado = ResultState.Resultado;
+
+    <MudPaper Class="pa-4 mb-4" Elevation="1">
+
+        <MudText Typo="Typo.h6">
+            Información del procesamiento
+        </MudText>
+
+        <MudText>
+            <b>Estado:</b> @resultado.Status
+        </MudText>
+
+        <MudText>
+            <b>Mensaje:</b> @resultado.Message
+        </MudText>
+
+        <MudText>
+            <b>Solicitud:</b> @resultado.RequestId
+        </MudText>
+
+        <MudText>
+            <b>Placa:</b> @resultado.PlateCode
+        </MudText>
+
+    </MudPaper>
+
+    <MudText Typo="Typo.h6" Class="mb-3">
+        Resultados por inmunosupresor
+    </MudText>
+
+    <MudTable Items="@resultado.Results"
+              Dense="true"
+              Striped="true"
+              Hover="true"
+              Elevation="1">
+
+        <HeaderContent>
+            <MudTh>Inmunosupresor</MudTh>
+            <MudTh>Potencia</MudTh>
+            <MudTh>Sensibilidad</MudTh>
+        </HeaderContent>
+
+        <RowTemplate>
+            <MudTd DataLabel="Inmunosupresor">
+                @context.ImsName
+            </MudTd>
+
+            <MudTd DataLabel="Potencia">
+                @Formatear(context.Potencia)
+            </MudTd>
+
+            <MudTd DataLabel="Sensibilidad">
+                @Formatear(context.Sensibilidad)
+            </MudTd>
+        </RowTemplate>
+
+    </MudTable>
+}
+
+<MudButton Variant="Variant.Filled"
+           Color="Color.Primary"
+           Class="mt-4"
+           OnClick="@(() => Navigation.NavigateTo("/calc"))">
+
+    Volver a Calc
+
+</MudButton>
+
+@code {
+    private static string Formatear(double? valor)
+    {
+        return valor?.ToString(
+            "0.####",
+            CultureInfo.CurrentCulture) ?? "—";
+    }
+}
