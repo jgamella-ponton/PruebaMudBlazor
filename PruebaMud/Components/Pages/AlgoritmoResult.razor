@@ -38,6 +38,15 @@ else
         </MudText>
 
         <MudText>
+            <b>Versión:</b> @resultado.Version
+        </MudText>
+
+        <MudText>
+            <b>Fecha de publicación:</b>
+            @(resultado.PublicationDate.ToString("dd/MM/yyyy") ?? "—")
+        </MudText>
+
+        <MudText>
             <b>Solicitud:</b> @resultado.RequestId
         </MudText>
 
@@ -51,11 +60,7 @@ else
         Resultados por inmunosupresor
     </MudText>
 
-    <MudTable Items="@resultado.Results"
-              Dense="true"
-              Striped="true"
-              Hover="true"
-              Elevation="1">
+    <MudTable Items="@resultado.Results" Dense="true" Striped="true" Hover="true" Elevation="1">
 
         <HeaderContent>
             <MudTh>Inmunosupresor</MudTh>
@@ -80,9 +85,7 @@ else
     </MudTable>
 }
 
-<MudButton Variant="Variant.Filled"
-           Color="Color.Primary"
-           Class="mt-4"
+<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-4"
            OnClick="@(() => Navigation.NavigateTo("/calc"))">
 
     Volver a Calc
