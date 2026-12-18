@@ -1,4 +1,5 @@
 @page "/algoritmoresult"
+@rendermode InteractiveServer
 
 @using PruebaMud.Models
 @using PruebaMud.Services
@@ -25,7 +26,7 @@ else
 
     <MudPaper Class="pa-4 mb-4" Elevation="1">
 
-        <MudText Typo="Typo.h6">
+        <MudText Typo="Typo.h6" Class="mb-3">
             Información del procesamiento
         </MudText>
 
@@ -38,15 +39,6 @@ else
         </MudText>
 
         <MudText>
-            <b>Versión:</b> @resultado.Version
-        </MudText>
-
-        <MudText>
-            <b>Fecha de publicación:</b>
-            @(resultado.PublicationDate.ToString("dd/MM/yyyy") ?? "—")
-        </MudText>
-
-        <MudText>
             <b>Solicitud:</b> @resultado.RequestId
         </MudText>
 
@@ -54,49 +46,417 @@ else
             <b>Placa:</b> @resultado.PlateCode
         </MudText>
 
+        <MudDivider Class="my-3" />
+
+        <MudText Typo="Typo.subtitle1">
+            Información del algoritmo
+        </MudText>
+
+        <MudText>
+            <b>Versión:</b> @resultado.Version
+        </MudText>
+
+        <MudText>
+            <b>Fecha de publicación:</b>
+            @resultado.PublicationDate.ToString("dd/MM/yyyy")
+        </MudText>
+
     </MudPaper>
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+
+    <MudText Typo="Typo.h6" Class="mb-2">
+        Matriz de Potencia y Eficacia
+    </MudText>
+
+    <MudText Typo="Typo.body2" Class="mb-3">
+        Distribución de los inmunosupresores según
+        los valores calculados por el algoritmo.
+    </MudText>
+
+    <div style="width:100%; max-width:850px; margin:auto;">
+
+        <svg viewBox="0 0 600 470"
+             style="width:100%; height:auto;"
+             role="img"
+             aria-label="Matriz de colores de Potencia y Eficacia">
+
+            @* =========================================
+               FONDO DE LOS CUATRO CUADRANTES
+               ========================================= *@
+
+            @* Superior izquierdo:
+               Potencia baja / Eficacia alta *@
+
+            <rect x="80" y="30"
+                  width="225" height="175"
+                  fill="#d9f0d9" />
+
+            @* Superior derecho:
+               Potencia alta / Eficacia alta *@
+
+            <rect x="305" y="30"
+                  width="225" height="175"
+                  fill="#b9e4ce" />
+
+            @* Inferior izquierdo:
+               Potencia baja / Eficacia baja *@
+
+            <rect x="80" y="205"
+                  width="225" height="175"
+                  fill="#fff0bf" />
+
+            @* Inferior derecho:
+               Potencia alta / Eficacia baja *@
+
+            <rect x="305" y="205"
+                  width="225" height="175"
+                  fill="#fbd6b8" />
+
+
+            @* =========================================
+               CUADRÍCULA Y EJE X
+               ========================================= *@
+
+            @foreach (var valor in Marcas)
+            {
+                var x = CoordenadaX(valor);
+
+                <line x1="@Svg(x)" y1="30"
+                      x2="@Svg(x)" y2="380"
+                      stroke="#ffffff"
+                      stroke-opacity="0.7"
+                      stroke-width="1" />
+
+                <svg:text x="@Svg(x)"
+                          y="402"
+                          text-anchor="middle"
+                          font-size="13"
+                          fill="#475569">
+                    @valor
+                </svg:text>
+            }
+
+
+            @* =========================================
+               CUADRÍCULA Y EJE Y
+               ========================================= *@
+
+            @foreach (var valor in Marcas)
+            {
+                var y = CoordenadaY(valor);
+
+                <line x1="80" y1="@Svg(y)"
+                      x2="530" y2="@Svg(y)"
+                      stroke="#ffffff"
+                      stroke-opacity="0.7"
+                      stroke-width="1" />
+
+                <svg:text x="68"
+                          y="@Svg(y + 4)"
+                          text-anchor="end"
+                          font-size="13"
+                          fill="#475569">
+                    @valor
+                </svg:text>
+            }
+
+
+            @* =========================================
+               LÍNEAS DE REFERENCIA EN 50
+               ========================================= *@
+
+            <line x1="@Svg(CoordenadaX(50))"
+                  y1="30"
+                  x2="@Svg(CoordenadaX(50))"
+                  y2="380"
+                  stroke="#64748b"
+                  stroke-width="2"
+                  stroke-dasharray="6,5" />
+
+            <line x1="80"
+                  y1="@Svg(CoordenadaY(50))"
+                  x2="530"
+                  y2="@Svg(CoordenadaY(50))"
+                  stroke="#64748b"
+                  stroke-width="2"
+                  stroke-dasharray="6,5" />
+
+
+            @* =========================================
+               BORDE DE LA MATRIZ
+               ========================================= *@
+
+            <rect x="80" y="30"
+                  width="450" height="350"
+                  fill="none"
+                  stroke="#64748b"
+                  stroke-width="1" />
+
+
+            @* =========================================
+               TÍTULOS DE LOS EJES
+               ========================================= *@
+
+            <svg:text x="305" y="445"
+                      text-anchor="middle"
+                      font-size="16"
+                      font-weight="bold"
+                      fill="#334155">
+                Potencia
+            </svg:text>
+
+            <svg:text x="22" y="205"
+                      transform="rotate(-90 22 205)"
+                      text-anchor="middle"
+                      font-size="16"
+                      font-weight="bold"
+                      fill="#334155">
+                Eficacia
+            </svg:text>
+
+
+            @* =========================================
+               PUNTOS DE LOS INMUNOSUPRESORES
+               ========================================= *@
+
+            @foreach (var curva in resultado.Results)
+            {
+                if (curva.Potencia is null ||
+                    curva.Eficacia is null ||
+                    !double.IsFinite(curva.Potencia.Value) ||
+                    !double.IsFinite(curva.Eficacia.Value))
+                {
+                    continue;
+                }
+
+                var x = CoordenadaX(curva.Potencia.Value);
+                var y = CoordenadaY(curva.Eficacia.Value);
+
+                var color = ColorIMS(curva.ImsName);
+
+                <circle cx="@Svg(x)"
+                        cy="@Svg(y)"
+                        r="9"
+                        fill="@color"
+                        stroke="white"
+                        stroke-width="2">
+
+                    <title>
+                        @($"{curva.ImsName}: Potencia {Formatear(curva.Potencia)}, Eficacia {Formatear(curva.Eficacia)}")
+                    </title>
+
+                </circle>
+
+                <svg:text x="@Svg(x + 12)"
+                          y="@Svg(y - 10)"
+                          font-size="13"
+                          font-weight="bold"
+                          fill="#263445">
+                    @curva.ImsName
+                </svg:text>
+            }
+
+        </svg>
+
+    </div>
+
+
+    @* =========================================
+       LEYENDA DE LOS CUADRANTES
+       ========================================= *@
+
+    <MudDivider Class="my-3" />
+
+    <MudText Typo="Typo.subtitle1" Class="mb-3">
+        Leyenda de la matriz
+    </MudText>
+
+    <MudGrid Spacing="2">
+
+        <MudItem xs="12" sm="6">
+
+            <div class="d-flex align-center">
+
+                <div style="
+                    width:20px;
+                    height:20px;
+                    background-color:#fff0bf;
+                    border:1px solid #cccccc;
+                    border-radius:4px;
+                    margin-right:10px;">
+                </div>
+
+                <MudText Typo="Typo.body2">
+                    Potencia baja / Eficacia baja
+                </MudText>
+
+            </div>
+
+        </MudItem>
+
+
+        <MudItem xs="12" sm="6">
+
+            <div class="d-flex align-center">
+
+                <div style="
+                    width:20px;
+                    height:20px;
+                    background-color:#fbd6b8;
+                    border:1px solid #cccccc;
+                    border-radius:4px;
+                    margin-right:10px;">
+                </div>
+
+                <MudText Typo="Typo.body2">
+                    Potencia alta / Eficacia baja
+                </MudText>
+
+            </div>
+
+        </MudItem>
+
+
+        <MudItem xs="12" sm="6">
+
+            <div class="d-flex align-center">
+
+                <div style="
+                    width:20px;
+                    height:20px;
+                    background-color:#d9f0d9;
+                    border:1px solid #cccccc;
+                    border-radius:4px;
+                    margin-right:10px;">
+                </div>
+
+                <MudText Typo="Typo.body2">
+                    Potencia baja / Eficacia alta
+                </MudText>
+
+            </div>
+
+        </MudItem>
+
+
+        <MudItem xs="12" sm="6">
+
+            <div class="d-flex align-center">
+
+                <div style="
+                    width:20px;
+                    height:20px;
+                    background-color:#b9e4ce;
+                    border:1px solid #cccccc;
+                    border-radius:4px;
+                    margin-right:10px;">
+                </div>
+
+                <MudText Typo="Typo.body2">
+                    Potencia alta / Eficacia alta
+                </MudText>
+
+            </div>
+
+        </MudItem>
+
+    </MudGrid>
+
+
+    <MudAlert Severity="Severity.Info" Class="mt-4">
+        Los colores representan regiones visuales de la matriz.
+        El valor 50 se utiliza como referencia gráfica y no
+        constituye un umbral clínico validado.
+    </MudAlert>
+
+</MudPaper>
+    
 
     <MudText Typo="Typo.h6" Class="mb-3">
         Resultados por inmunosupresor
     </MudText>
 
-    <MudTable Items="@resultado.Results" Dense="true" Striped="true" Hover="true" Elevation="1">
+    <MudTable Items="@resultado.Results"
+              Dense="true"
+              Striped="true"
+              Hover="true"
+              Elevation="1">
 
         <HeaderContent>
             <MudTh>Inmunosupresor</MudTh>
             <MudTh>Potencia</MudTh>
-            <MudTh>Sensibilidad</MudTh>
+            <MudTh>Eficacia</MudTh>
         </HeaderContent>
 
         <RowTemplate>
             <MudTd DataLabel="Inmunosupresor">
-                @context.ImsName
+                <span style="@($"color:{ColorIMS(context.ImsName)};font-weight:bold;")">
+                    @context.ImsName
+                </span>
             </MudTd>
 
             <MudTd DataLabel="Potencia">
                 @Formatear(context.Potencia)
             </MudTd>
 
-            <MudTd DataLabel="Sensibilidad">
-                @Formatear(context.Sensibilidad)
+            <MudTd DataLabel="Eficacia">
+                @Formatear(context.Eficacia)
             </MudTd>
         </RowTemplate>
 
     </MudTable>
 }
 
-<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-4"
+<MudButton Variant="Variant.Filled"
+           Color="Color.Primary"
+           Class="mt-4"
            OnClick="@(() => Navigation.NavigateTo("/calc"))">
-
     Volver a Calc
-
 </MudButton>
 
 @code {
-    private static string Formatear(double? valor)
+
+    private static readonly int[] Marcas =
+        { 0, 25, 50, 75, 100 };
+
+    // Dimensiones del área de representación SVG
+    private const double InicioX = 80;
+    private const double InicioY = 30;
+    private const double Ancho = 450;
+    private const double Alto = 350;
+
+    // Convertir Potencia (0-100) en coordenada horizontal
+    private static double CoordenadaX(double potencia)
     {
-        return valor?.ToString(
-            "0.####",
-            CultureInfo.CurrentCulture) ?? "—";
+        var valor = Math.Clamp(potencia, 0, 100);
+
+        return InicioX + (valor / 100.0) * Ancho;
     }
+
+    // Convertir Eficacia (0-100) en coordenada vertical
+    // SVG tiene el origen en la esquina superior izquierda
+    private static double CoordenadaY(double eficacia)
+    {
+        var valor = Math.Clamp(eficacia, 0, 100);
+
+        return InicioY + Alto - (valor / 100.0) * Alto;
+    }
+
+    // Formato numérico invariable para atributos SVG
+    private static string Svg(double valor) =>
+        valor.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string Formatear(double? valor) =>
+        valor?.ToString("0.####", CultureInfo.CurrentCulture) ?? "—";
+
+    private static string ColorIMS(string? imsName) =>
+        imsName?.ToUpperInvariant() switch
+        {
+            "MPA" => "#b59b00",
+            "MTP" => "#16a34a",
+            "EVE" => "#9333ea",
+            "TAC" => "#ea580c",
+            _ => "#2563eb"
+        };
 }

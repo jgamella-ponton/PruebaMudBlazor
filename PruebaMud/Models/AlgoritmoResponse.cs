@@ -17,5 +17,5 @@ public class CurveResult
 
     public double? Potencia { get; set; }
 
-    public double? Sensibilidad { get; set; }
+    public double? Eficacia { get; set; }
 }

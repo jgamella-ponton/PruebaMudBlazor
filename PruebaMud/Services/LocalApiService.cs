@@ -48,6 +48,9 @@ public class LocalApiService
             var cuerpo =
                 await respuesta.Content.ReadAsStringAsync(ct);
 
+Console.WriteLine("RESPUESTA API:");
+Console.WriteLine(cuerpo);
+
             if (!respuesta.IsSuccessStatusCode)
             {
                 return (
